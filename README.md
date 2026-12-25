@@ -37,24 +37,25 @@ print(mesh.centers)     # [-1.5 -0.5  0.5  1.5]
 
 For cell $j$, the width is $\Delta x=(b-a)/K$ and the center is $x_j=a+(j+1/2)\Delta x$. Doubling the cell count turns every old center into a new interface. The [mesh tests](tests/test_mesh.py) check this property, including on an asymmetric interval.
 
-## Initialize a scalar field
+## Initialize traffic density
 
-For each cell, `cell_averages` uses `scipy.integrate.quad` to integrate the initial condition and divides the result by the cell width.
+On a road of unit length, let $\rho_0(x)=4x(1-x)$. The road is empty at both ends ($\rho=0$) and reaches jam density at the midpoint ($\rho=1$).
 
-$$U_j^0 = \frac{1}{\Delta x}\int_{x_{j-1/2}}^{x_{j+1/2}} u_0(x)\,dx$$
+For each cell, `cell_averages` uses `scipy.integrate.quad` to compute
+
+$$\bar{\rho}_j^0 = \frac{1}{\Delta x}\int_{x_{j-1/2}}^{x_{j+1/2}} \rho_0(x)\,dx.$$
 
 ```python
 from conservation_laws import UniformMesh1D, cell_averages
 
-mesh = UniformMesh1D(a=0, b=2, cells=2)
+def rho0(x):
+    return 4 * x * (1 - x)
 
-def u0(x):
-    return x**2
-
-averages = cell_averages(mesh, u0)
+mesh = UniformMesh1D(a=0, b=1, cells=4)
+averages = cell_averages(mesh, rho0)
 ```
 
-The first cell spans $[0,1]$. Its average is $1/3$, while the value at its center is $1/4$. The second average is $7/3$. The [initialization example](examples/initialization.py) compares the total mass with the exact integral $8/3$.
+The four averages are $5/12$, $11/12$, $11/12$, and $5/12$. The [initialization example](examples/initialization.py) compares their weighted sum with the exact integrated density of $2/3$. The density profile supplies the bounds, so the same averaging function works for other scalar fields.
 
 ## Development roadmap
 

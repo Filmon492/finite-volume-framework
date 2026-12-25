@@ -1,15 +1,16 @@
-"""Initialize two cells with u0(x) = x² and check the total mass."""
+"""Initialize a road with peak traffic density at its midpoint."""
 
 from conservation_laws import UniformMesh1D, cell_averages
 
 
-def u0(x):
-    return x**2
+def rho0(x):
+    """Normalized density on [0, 1], from empty (0) to jammed (1)."""
+    return 4 * x * (1 - x)
 
 
 if __name__ == "__main__":
-    mesh = UniformMesh1D(a=0, b=2, cells=2)
-    averages = cell_averages(mesh, u0)
-    print("Cell averages:", averages)
-    print("Total mass:", mesh.dx * averages.sum())
-    print("Exact mass:", 8 / 3)
+    mesh = UniformMesh1D(a=0, b=1, cells=4)
+    averages = cell_averages(mesh, rho0)
+    print("Average traffic density per cell:", averages)
+    print("Integrated density:", mesh.dx * averages.sum())
+    print("Exact integral:", 2 / 3)
