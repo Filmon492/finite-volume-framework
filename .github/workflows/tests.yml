@@ -30,3 +30,4 @@ jobs:
       - name: Run the numerical tests
         run: python -m pytest -q -rx
       - run: python examples/uniform_mesh.py
+      - run: python examples/initialization.py
